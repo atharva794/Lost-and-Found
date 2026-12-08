@@ -1,0 +1,70 @@
+/**
+ * Represents one lost or found item.
+ */
+public class Item {
+    public enum Type { LOST, FOUND }
+
+    private final int id;
+    private final Type type;
+    private final String name;
+    private final String category;
+    private final String location;
+    private final String date;
+    private final String contact;
+    private final String description;
+    private boolean returned;
+
+    public Item(int id, Type type, String name, String category, String location,
+                String date, String contact, String description, boolean returned) {
+        this.id = id;
+        this.type = type;
+        this.name = name;
+        this.category = category;
+        this.location = location;
+        this.date = date;
+        this.contact = contact;
+        this.description = description;
+        this.returned = returned;
+    }
+
+    public int getId() { return id; }
+    public Type getType() { return type; }
+    public String getName() { return name; }
+    public String getCategory() { return category; }
+    public String getLocation() { return location; }
+    public String getDate() { return date; }
+    public String getContact() { return contact; }
+    public String getDescription() { return description; }
+    public boolean isReturned() { return returned; }
+    public void setReturned(boolean returned) { this.returned = returned; }
+
+    /** True if the keyword appears in the name, location, category or description. */
+    public boolean matches(String keyword) {
+        String k = keyword.toLowerCase();
+        return name.toLowerCase().contains(k)
+                || location.toLowerCase().contains(k)
+                || category.toLowerCase().contains(k)
+                || description.toLowerCase().contains(k);
+    }
+
+    /** One line for the data file; fields are separated by '|'. */
+    public String toFileLine() {
+        return String.join("|", String.valueOf(id), type.name(), name, category,
+                location, date, contact, description, String.valueOf(returned));
+    }
+
+    public static Item fromFileLine(String line) {
+        String[] p = line.split("\\|", -1);
+        if (p.length < 9) return null;
+        return new Item(Integer.parseInt(p[0]), Type.valueOf(p[1]), p[2], p[3],
+                p[4], p[5], p[6], p[7], Boolean.parseBoolean(p[8]));
+    }
+
+    @Override
+    public String toString() {
+        return String.format(
+                "[#%d] %s | %s (%s)%s%n      Place: %s | Date: %s%n      Contact: %s%n      Details: %s",
+                id, type, name, category, returned ? "  ** RETURNED **" : "",
+                location, date, contact, description.isEmpty() ? "-" : description);
+    }
+}
